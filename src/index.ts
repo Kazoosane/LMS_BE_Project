@@ -3,7 +3,7 @@ import express from "express";
 import bcrypt from "bcrypt";
 import cors from "cors";
 import { Pool } from "pg";
-import  { validateRegister} from './validators/register'
+import  { validateRegister} from './validators/register.js'
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -23,10 +23,15 @@ app.get("/api/posts", async (_req, res) => {
     const result = await pool.query(
       "SELECT id, title, description, created_at FROM post"
     );
-    res.json(result.rows);
+    res.json({
+        status: 'success',
+        message: 'berhasil mengambil data produk',
+        data: result.rows
+    });
   } catch (error) {
     console.error("Gagal mengambil data kursus:", error);
     res.status(500).json({
+        status: "gagal",
         message: "gagal mengambil data kursus"
     });
   }
@@ -59,23 +64,28 @@ app.post("/api/login", async(_req, res) => {
             })
         }
 
-        if(username !== "Hadi" || email !== 'hadisumanjaya282@gmail.com' || password !== 'hadi123') {
-            return res.status(401).json({
-                message: 'login gagal',
-                error: 'nama pengguna tidak sesuai'
+        const existing = await pool.query("SELECT password_hash FROM users WHERE username=$1 AND email=$2 LIMIT 1", [username, email])
+
+        if(existing.rows.length > 0) {
+            const row = existing.rows[0]
+
+            const isEqualPassword = await bcrypt.compare(password, row.password_hash);
+
+            if(!isEqualPassword) {
+                return res.status(401).json({
+                    status: 'success',
+                    message: 'login gagal',
+                })
+            }
+            return res.status(200).json({
+                status: 'success',
+                message: 'login berhasil',
             })
         }
-
-        return res.json({
-            message: 'berhasil login',
-            data: {
-                username,
-                email
-            }
-        })
     } catch(error) {
         console.error('Gagal login: ', error);
         res.status(500).json({
+            status: "gagal",
             message: "gagal login"
         })
     }
