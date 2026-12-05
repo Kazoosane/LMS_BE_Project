@@ -1,14 +1,14 @@
 import "dotenv/config";
-import express from "express";
+import express, {type Express} from "express";
 import bcrypt from "bcrypt";
 import cors from "cors";
 import { Pool } from "pg";
 import  { validateRegister} from './validators/register.js'
 
-const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const app: Express = express();
+const PORT: number = Number(process.env.PORT) || 3000;
 
-const pool = new Pool({
+const pool: Pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 1
 });
@@ -20,17 +20,17 @@ app.use(express.json());
 // Ambil semua produk dari database
 app.get("/api/posts", async (_req, res) => {
   try {
-    const result = await pool.query(
+    const result: any = await pool.query(
       "SELECT id, title, description, created_at FROM post"
     );
-    res.json({
+    return res.status(200).json({
         status: 'success',
         message: 'berhasil mengambil data produk',
         data: result.rows
     });
   } catch (error) {
     console.error("Gagal mengambil data kursus:", error);
-    res.status(500).json({
+    return res.status(500).json({
         status: "gagal",
         message: "gagal mengambil data kursus"
     });
@@ -44,21 +44,21 @@ app.post("/api/login", async(_req, res) => {
 
         if(typeof username !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
             errors.push('input wajib berupa teks/string');
-            res.status(400).json({
+            return res.status(400).json({
                 message: 'login gagal',
                 errors: errors
             })
         }
 
-        if(username === '') {
+        if(username === '' || username === undefined) {
             errors.push('nama pengguna wajib diisi')
-            res.status(400).json({
+            return res.status(400).json({
                 message: 'login gagal',
                 errors: errors
             })
-        } else if(email === '') {
+        } else if(email === '' || email === undefined) {
             errors.push('email wajib diisi')
-            res.status(400).json({
+            return res.status(400).json({
                 message: 'login gagal',
                 errors: errors
             })
@@ -84,7 +84,7 @@ app.post("/api/login", async(_req, res) => {
         }
     } catch(error) {
         console.error('Gagal login: ', error);
-        res.status(500).json({
+        return res.status(500).json({
             status: "gagal",
             message: "gagal login"
         })
