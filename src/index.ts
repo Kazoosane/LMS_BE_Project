@@ -175,18 +175,22 @@ app.get('/api/posts/:id', async(_req, res) => {
         )
 
         if(!id || typeof id !== 'number' || id < 1) {
-            res.status(400).json({
+            return res.status(400).json({
+                status: "error",
                 message: "id tidak valid."
             })
         }
 
         if(!result || result.rowCount === 0) {
-            res.status(404).json({
-                message: "kursus tidak ditemukan."
+            return res.status(404).json({
+                status: "error",
+                message: "kursus tidak ditemukan.",
+                data: result.rows
             })
         }
         
-        res.json({
+        return res.json({
+            status: "success",
             message: "berhasil melihat detail kursus.",
             data: result.rows[0]
         })
