@@ -18,21 +18,30 @@ app.use(express.urlencoded({extended: true}));
 app.use(express.json());
 
 // Ambil semua produk dari database
-app.get("/api/posts", async (_req, res) => {
+app.get("/api/cource", async (_req, res) => {
   try {
-    const result: any = await pool.query(
-      "SELECT id, title, description, created_at FROM post"
+    const result = await pool.query(
+      "SELECT id, title, description, created_at FROM cource"
     );
+
+    if(!result || result.rowCount === 0) {
+        return res.status(404).json({
+            status: 'error',
+            message: 'data tidak ditemukan',
+            data: result.rows
+        })
+    }
+
     return res.status(200).json({
         status: 'success',
-        message: 'berhasil mengambil data produk',
+        message: 'berhasil mengambil data kursus',
         data: result.rows
     });
   } catch (error) {
     console.error("Gagal mengambil data kursus:", error);
     return res.status(500).json({
-        status: "gagal",
-        message: "gagal mengambil data kursus"
+        status: "error",
+        message: "gagal mengambil data kursus",
     });
   }
 });
@@ -244,7 +253,7 @@ app.put('/api/posts/:id', async(_req, res) => {
 
 if(!process.env.VERCEL) {
     app.listen(PORT, () => {
-      console.log(`[development] Server berjalan di http://localhost:${PORT}`)
+      console.log(`Server berjalan di http://localhost:${PORT}`)
     });
 }
 
