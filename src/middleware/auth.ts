@@ -1,4 +1,6 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken'
+
+const JWT_SECRET = process.env.JWT_SECRET
 
 function authenticate(req: any, res: any, next: any) {
     const header = req.headers.authorization;
@@ -10,10 +12,14 @@ function authenticate(req: any, res: any, next: any) {
         })
     }
 
-    const token = header.split(' ')[1];
+    const token: string = header.split(' ')[1];
+
+    if(!JWT_SECRET) {
+        throw new Error('JWT_SECRET belum dikonfigurasi');
+    }
 
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET);
+        req.user = jwt.verify(token, JWT_SECRET);
         next();
     } catch(error) {
         return res.status(401).json({
@@ -23,4 +29,4 @@ function authenticate(req: any, res: any, next: any) {
     }
 }
 
-module.exports = { authenticate }
+export { authenticate }
