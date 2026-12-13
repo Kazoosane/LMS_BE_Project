@@ -3,7 +3,8 @@ import express, {type Express} from "express";
 import bcrypt from "bcrypt";
 import cors from "cors";
 import { Pool } from "pg";
-import  { validateRegister} from './validators/register.js'
+import  { validateRegister} from './validators/register.js';
+import { validateLogin } from './validators/login.js';
 
 const app: Express = express();
 const PORT: number = Number(process.env.PORT) || 3000;
@@ -48,54 +49,47 @@ app.get("/api/cource", async (_req, res) => {
 
 app.post("/api/login", async(_req, res) => {
     try {
-        const { username, email, password } = _req.body;
-        let errors: string[] = [];
+        const { errors, values } = validateLogin(_req.body);
 
-        if(typeof username !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
-            errors.push('input wajib berupa teks/string');
-            return res.status(400).json({
-                message: 'login gagal',
+        if(errors.length > 0) {
+            return res.status(422).json({
+                status: 'error',
+                message: 'validasi gagal',
                 errors: errors
             })
         }
 
-        if(username === '' || username === undefined) {
-            errors.push('nama pengguna wajib diisi')
-            return res.status(400).json({
-                message: 'login gagal',
-                errors: errors
-            })
-        } else if(email === '' || email === undefined) {
-            errors.push('email wajib diisi')
-            return res.status(400).json({
-                message: 'login gagal',
-                errors: errors
-            })
-        }
-
-        const existing = await pool.query("SELECT password_hash FROM users WHERE username=$1 AND email=$2 LIMIT 1", [username, email])
+        const existing = await pool.query("SELECT password_hash FROM users WHERE username=$1 AND email=$2 LIMIT 1", [values.username, values.email])
 
         if(existing.rows.length > 0) {
             const row = existing.rows[0]
 
-            const isEqualPassword = await bcrypt.compare(password, row.password_hash);
+            const isEqualPassword = await bcrypt.compare(values.password, row.password_hash);
 
             if(!isEqualPassword) {
-                return res.status(401).json({
-                    status: 'success',
-                    message: 'login gagal',
+                return res.status(409).json({
+                    status: 'error',
+                    message: 'gagal masuk ke akun',
+                    error: 'data tidak sesuai'
                 })
             }
             return res.status(200).json({
                 status: 'success',
-                message: 'login berhasil',
+                message: 'berhasil masuk akun',
             })
+        } else {
+            return res
+                .status(404)
+                .json({
+                    status: 'error',
+                    message: 'akun tidak ditemukan'
+                })
         }
     } catch(error) {
-        console.error('Gagal login: ', error);
+        console.error('gagal login: ', error);
         return res.status(500).json({
-            status: "gagal",
-            message: "gagal login"
+            status: 'error',
+            message: 'terjadi kesalahan pada server'
         })
     }
 })
