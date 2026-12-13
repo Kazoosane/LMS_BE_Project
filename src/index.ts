@@ -1,22 +1,33 @@
-import "dotenv/config";
+import dotenv from 'dotenv';
 import express, {type Express} from "express";
 import bcrypt from "bcrypt";
 import cors from "cors";
 import { Pool } from "pg";
 import  { validateRegister} from './validators/register.js';
 import { validateLogin } from './validators/login.js';
+import { authenticate } from './middleware/auth.js';
+import jwt from 'jsonwebtoken'
+import type { SignOptions } from 'jsonwebtoken';
 
-const app: Express = express();
-const PORT: number = Number(process.env.PORT) || 3000;
+dotenv.config();
 
 const pool: Pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 1
 });
 
+const app: Express = express();
+const PORT: number = Number(process.env.PORT) || 3000;
+const JWT_SECRET: string|undefined = process.env.JWT_SECRET;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN as SignOptions['expiresIn']
+
 app.use(cors());
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
+
+if(!JWT_SECRET || !JWT_EXPIRES_IN) {
+    throw new Error('JWT belum dikonfigurasi')
+}
 
 // Ambil semua produk dari database
 app.get("/api/cource", async (_req, res) => {
@@ -59,32 +70,27 @@ app.post("/api/login", async(_req, res) => {
             })
         }
 
-        const existing = await pool.query("SELECT password_hash FROM users WHERE username=$1 AND email=$2 LIMIT 1", [values.username, values.email])
+        const result = await pool.query("SELECT password_hash FROM users WHERE username=$1 AND email=$2 LIMIT 1", [values.username, values.email])
+        const user = result.rows[0];
 
-        if(existing.rows.length > 0) {
-            const row = existing.rows[0]
-
-            const isEqualPassword = await bcrypt.compare(values.password, row.password_hash);
-
-            if(!isEqualPassword) {
-                return res.status(409).json({
-                    status: 'error',
-                    message: 'gagal masuk ke akun',
-                    error: 'data tidak sesuai'
-                })
-            }
-            return res.status(200).json({
-                status: 'success',
-                message: 'berhasil masuk akun',
+        if(!user || !(await bcrypt.compare(values.password, user.password_hash))) {
+            return res.status(401).json({
+                status: 'error',
+                message: 'nama pengguna atau kata sandi salah'
             })
-        } else {
-            return res
-                .status(404)
-                .json({
-                    status: 'error',
-                    message: 'akun tidak ditemukan'
-                })
         }
+
+        const token = jwt.sign(
+            { id: user.id, username: user.username },
+            JWT_SECRET,
+            { expiresIn: JWT_EXPIRES_IN}
+        )
+
+        return res.status(200).json({
+            status: 'success',
+            message: 'berhasil login',
+            token: token
+        })
     } catch(error) {
         console.error('gagal login: ', error);
         return res.status(500).json({
