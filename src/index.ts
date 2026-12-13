@@ -105,28 +105,23 @@ app.post("/api/register", async(_req, res) => {
         const { errors, values } = validateRegister(_req.body)
 
         if(errors.length > 0) {
-            return res.status(400).json({
-                message: 'register gagal',
-                error: errors[0],
-                errors
+            return res.status(422).json({
+                status: 'error',
+                message: 'validasi gagal',
+                errors: errors
             })
         }
 
         const existing = await pool.query(
-            "SELECT username, email FROM users WHERE username=$1 AND email=$2 LIMIT 1",
+            "SELECT username, email FROM users WHERE username=$1 OR email=$2 LIMIT 1",
             [values.username, values.email]
         )
 
         if(existing.rows.length > 0) {
-            const row = existing.rows[0]
-
-            let error = ''
-            if(row.username === values.username) {
-                error = 'nama pengguna sudah digunakan'
-            }
             return res.status(409).json({
-                message: 'register gagal',
-                error: error
+                status: 'error',
+                message: 'gagal mendaftarkan akun',
+                error: 'nama pengguna atau email sudah digunakan'
             })
         }
 
@@ -135,41 +130,49 @@ app.post("/api/register", async(_req, res) => {
         const result = await pool.query('INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email', [values.username, values.email, passwordHash]
         )
 
-        return res.status(201).json({
-            message: 'berhasil register',
-            data: result.rows[0]
-        })
+        return res
+            .status(201)
+            .location('/api/cource')
+            .json({
+                status: 'success',
+                message: 'berhasil mendaftarkan akun',
+                data: result.rows[0]
+            })
     } catch(error) {
         console.error('gagal register: ', error)
         return res.status(500).json({
-            message: 'gagal register',
-            error: error
+            status: 'error',
+            message: 'terjadi kesalahan pada server'
         })
     }
 })
 
-app.post("/api/posts", async(_req, res) => {
+app.post("/api/cource", async(_req, res) => {
     try {
         const { title, description } = _req.body;
 
         if(!title || typeof title !== "string") {
-            res.status(400).json({
-                message: "title wajib diisi"
+            return res.status(400).json({
+                status: "error",
+                message: "gagal menambahkan kursus",
+                errors: "judul wajib diisi"
             });
         }
 
         const result = await pool.query(
-            "INSERT INTO post (title, description) VALUES($1, $2) RETURNING id, title, description", [title, description ?? null]
+            "INSERT INTO cource (title, description) VALUES($1, $2) RETURNING id, title, description, created_at", [title, description ?? null]
         )
 
-        res.status(201).json({
+        return res.status(201).json({
+            status: "success",
             message: "berhasil menambahkan kursus",
             data: result.rows[0]
         });
     } catch(error) {
         console.error('Gagal menambah post: ', error);
         res.status(500).json({
-            message: "gagal menambah data posts"
+            status: "error",
+            message: "terjadi kesalahan pada server"
         });
     }
 })
