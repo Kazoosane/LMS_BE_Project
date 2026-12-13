@@ -8,6 +8,7 @@ import { validateLogin } from './validators/login.js';
 import { authenticate } from './middleware/auth.js';
 import jwt from 'jsonwebtoken'
 import type { SignOptions } from 'jsonwebtoken';
+import cookieParser from 'cookie-parser';
 
 dotenv.config();
 
@@ -21,7 +22,11 @@ const PORT: number = Number(process.env.PORT) || 3000;
 const JWT_SECRET: string|undefined = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN as SignOptions['expiresIn']
 
-app.use(cors());
+app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true
+}));
+app.use(cookieParser());
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
 
@@ -29,8 +34,7 @@ if(!JWT_SECRET || !JWT_EXPIRES_IN) {
     throw new Error('JWT belum dikonfigurasi')
 }
 
-// Ambil semua produk dari database
-app.get("/api/cource", async (_req, res) => {
+app.get("/api/cource", authenticate, async (_req, res) => {
   try {
     const result = await pool.query(
       "SELECT id, title, description, created_at FROM cource"
@@ -86,7 +90,17 @@ app.post("/api/login", async(_req, res) => {
             { expiresIn: JWT_EXPIRES_IN}
         )
 
-        return res.status(200).json({
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 60 * 60 * 1000,
+            path: '/'
+        })
+
+        return res
+            .status(200)
+            .json({
             status: 'success',
             message: 'berhasil login',
             token: token
