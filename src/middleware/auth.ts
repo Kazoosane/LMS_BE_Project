@@ -1,8 +1,12 @@
 import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET
-
 function authenticate(req: any, res: any, next: any) {
+    const JWT_SECRET = process.env.JWT_SECRET;
+    
+    if (!JWT_SECRET) {
+        throw new Error('JWT_SECRET tidak ditemukan di file .env');
+    }
+
     const header = req.headers.authorization;
 
     if(!header || !header.startsWith('Bearer ')) {
@@ -13,10 +17,6 @@ function authenticate(req: any, res: any, next: any) {
     }
 
     const token: string = header.split(' ')[1];
-
-    if(!JWT_SECRET) {
-        throw new Error('JWT_SECRET belum dikonfigurasi');
-    }
 
     try {
         req.user = jwt.verify(token, JWT_SECRET);
