@@ -21,9 +21,9 @@ const app: Express = express();
 const PORT: number = Number(process.env.PORT) || 3000;
 const JWT_SECRET: string | undefined = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"];
-const HOST = 'http://localhost';
-const BASE_ENDPOINT_V1 = '/api/v1';
-const BASE_ENDPOINT_V2 = '/api/v2';
+const HOST: string = 'http://localhost';
+const BASE_ENDPOINT_V1: string = '/api/v1';
+const BASE_ENDPOINT_V2: string = '/api/v2';
 
 app.use(
     cors({
