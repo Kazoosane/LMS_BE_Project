@@ -1,5 +1,4 @@
-import jwt from 'jsonwebtoken'
-
+import jwt from 'jsonwebtoken';
 
 function authenticate(req: any, res: any, next: any) {
     const JWT_SECRET = process.env.JWT_SECRET;
