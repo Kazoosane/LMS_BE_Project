@@ -21,7 +21,7 @@ const app: Express = express();
 const PORT: number = Number(process.env.PORT) || 3000;
 const JWT_SECRET: string | undefined = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"];
-const HOST: string = 'http://localhost';
+const HOST: string | undefined = process.env.HOST;
 const BASE_ENDPOINT_V1: string = '/api/v1';
 const BASE_ENDPOINT_V2: string = '/api/v2';
 
@@ -55,6 +55,7 @@ app.get(`${BASE_ENDPOINT_V2}/course`, authenticate, async (_req, res) => {
             status: "success",
             message: "berhasil mengambil data kursus",
             data: result.rows,
+            test: _req.headers
         });
     } catch (error) {
         console.error("Gagal mengambil data kursus:", error);
@@ -98,6 +99,9 @@ app.post(`${BASE_ENDPOINT_V2}/login`, async (_req, res) => {
             JWT_SECRET,
             { expiresIn: JWT_EXPIRES_IN },
         );
+
+        _req.headers.authorization = token;
+        _req.headers["access-control-allow-methods"] = 'POST',
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -276,7 +280,7 @@ app.put("/api/posts/:id", async (_req, res) => {
 
 if (!process.env.VERCEL) {
     app.listen(PORT, () => {
-        console.log(`Server berjalan di http://localhost:${PORT}`);
+        console.log(`Server berjalan di http://${HOST}:${PORT}`);
     });
 }
 
