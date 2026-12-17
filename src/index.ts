@@ -55,7 +55,6 @@ app.get(`${BASE_ENDPOINT_V2}/course`, authenticate, async (_req, res) => {
             status: "success",
             message: "berhasil mengambil data kursus",
             data: result.rows,
-            test: _req.headers
         });
     } catch (error) {
         console.error("Gagal mengambil data kursus:", error);
