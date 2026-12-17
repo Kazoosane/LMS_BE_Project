@@ -120,7 +120,6 @@ app.post(`${BASE_ENDPOINT_V2}/login`, async (_req, res) => {
         return res.status(500).json({
             status: "error",
             message: "terjadi kesalahan pada server",
-            error: error
         });
     }
 });
@@ -278,12 +277,10 @@ app.put("/api/posts/:id", async (_req, res) => {
     }
 });
 
-/*
 if (!process.env.VERCEL) {
     app.listen(PORT, () => {
         console.log(`Server berjalan di http://${HOST}:${PORT}`);
     });
 }
-*/
 
 export default app;
