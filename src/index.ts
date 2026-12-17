@@ -120,6 +120,7 @@ app.post(`${BASE_ENDPOINT_V2}/login`, async (_req, res) => {
         return res.status(500).json({
             status: "error",
             message: "terjadi kesalahan pada server",
+            error: error
         });
     }
 });
