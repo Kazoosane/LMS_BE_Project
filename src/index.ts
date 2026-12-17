@@ -277,10 +277,12 @@ app.put("/api/posts/:id", async (_req, res) => {
     }
 });
 
+/*
 if (!process.env.VERCEL) {
     app.listen(PORT, () => {
         console.log(`Server berjalan di http://${HOST}:${PORT}`);
     });
 }
+*/
 
 export default app;
