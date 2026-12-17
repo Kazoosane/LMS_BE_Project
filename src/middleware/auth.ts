@@ -26,4 +26,16 @@ function authenticate(req: any, res: any, next: any) {
     }
 }
 
-export { authenticate }
+function authorize(role: string) {
+    return (req: any, res: any, next: any) => {
+        if(req.user.role !== role) {
+            return res.status(403).json({
+                status: 'error',
+                message: 'akses ditolak'
+            })
+            next();
+        }
+    }
+}
+
+export { authenticate, authorize }
