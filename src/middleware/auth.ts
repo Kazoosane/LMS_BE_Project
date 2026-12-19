@@ -7,7 +7,7 @@ function authenticate(req: any, res: any, next: any) {
     if(!headerToken || !headerToken.startsWith('Bearer ')) {
         return res.status(401).json({
             status: 'error',
-            message: 'authorisasi gagal',
+            message: 'authentikasi gagal',
             error: 'token tidak ditemukan'
         })
     }
@@ -24,7 +24,7 @@ function authenticate(req: any, res: any, next: any) {
     } catch(error) {
         return res.status(401).json({
             status: 'error',
-            message: 'authorisasi gagal',
+            message: 'authentikasi gagal',
             error: 'token tidak valid atau kadaluarsa'
         })
     }
