@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Request, Response} from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import type { SignOptions } from 'jsonwebtoken';
 import pool from '../config/database.js';
 import { validateRegister } from '../validators/register.test.js';
 import { validateLogin } from '../validators/login.test.js';
@@ -95,17 +96,21 @@ router.post('/login', async(req: Request, res: Response) => {
             throw new Error('JWT_SECRET is not configured');
         }
 
+        const payload = {
+            id: user.id,
+            email: user.email,
+            role: user.role
+        };
+
+        const options: SignOptions = {
+            expiresIn: '1d'
+        };
+
         const token = jwt.sign(
-            {
-                id: user.id,
-                email: user.email,
-                role: user.role
-            },
+            payload,
             secret,
-            {
-                expiresIn: (process.env.JWT_EXPIRES_IN || '15m') as jwt.SignOptions['expiresIn']
-            }
-        )
+            options
+        );
 
         res.cookie(token, token);
 
