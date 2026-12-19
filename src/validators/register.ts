@@ -1,25 +1,28 @@
 // src/validators/register.ts
+
+import type { Request } from 'express';
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export interface RegisterInput {
+interface RegisterInput {
   username: string;
   email: string;
   password: string;
 }
 
-export function validateRegister(body: unknown): {
+export const validateRegister = (req: Request): {
   errors: string[];
   values: RegisterInput;
-} {
+} => {
   const errors: string[] = [];
-  const raw = (body ?? {}) as Record<string, unknown>;
+  const raw: Request = req ?? {};
 
   // Pastikan tipe data string dulu, sebelum memanggil .trim()
-  const username = typeof raw.username === "string" ? raw.username.trim() : "";
-  const email = typeof raw.email === "string" ? raw.email.trim() : "";
-  const password = typeof raw.password === "string" ? raw.password : "";
+  const username = typeof raw.body.username === "string" ? raw.body.username.trim() : "";
+  const email = typeof raw.body.email === "string" ? raw.body.email.trim() : "";
+  const password = typeof raw.body.password === "string" ? raw.body.password : "";
 
-  if (raw.username !== undefined && typeof raw.username !== "string") {
+  if (raw.body.username !== undefined && typeof raw.body.username !== "string") {
     errors.push("nama pengguna wajib berupa teks");
   } else if (username === "") {
     errors.push("nama pengguna wajib diisi");
@@ -29,7 +32,7 @@ export function validateRegister(body: unknown): {
     errors.push("nama pengguna maksimal 50 karakter");
   }
 
-  if (raw.email !== undefined && typeof raw.email !== "string") {
+  if (raw.body.email !== undefined && typeof raw.body.email !== "string") {
     errors.push("email wajib berupa teks");
   } else if (email === "") {
     errors.push("email wajib diisi");
@@ -39,7 +42,7 @@ export function validateRegister(body: unknown): {
     errors.push("format email tidak valid");
   }
 
-  if (raw.password !== undefined && typeof raw.password !== "string") {
+  if (raw.body.password !== undefined && typeof raw.body.password !== "string") {
     errors.push("kata sandi wajib berupa teks");
   } else if (password === "") {
     errors.push("kata sandi wajib diisi");
