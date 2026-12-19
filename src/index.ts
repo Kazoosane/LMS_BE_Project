@@ -175,10 +175,10 @@ app.post(`${BASE_ENDPOINT_V2}/course`, async (_req, res) => {
         const { title, description } = _req.body;
 
         if (!title || typeof title !== "string") {
-            return res.status(400).json({
+            return res.status(422).json({
                 status: "error",
-                message: "gagal menambahkan kursus",
-                errors: "judul wajib diisi",
+                message: "validasi gagal",
+                error: "judul wajib diisi",
             });
         }
 
@@ -193,7 +193,7 @@ app.post(`${BASE_ENDPOINT_V2}/course`, async (_req, res) => {
             data: result.rows[0],
         });
     } catch (error) {
-        console.error("Gagal menambah post: ", error);
+        console.error("gagal menambahkan kursus: ", error);
         res.status(500).json({
             status: "error",
             message: "terjadi kesalahan pada server",

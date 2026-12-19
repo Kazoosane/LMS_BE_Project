@@ -2,15 +2,18 @@ import jwt from 'jsonwebtoken';
 
 function authenticate(req: any, res: any, next: any) {
     const JWT_SECRET = process.env.JWT_SECRET;
-    const token = req.cookies?.token;
+    const headerToken = req.headers['authorization'];
 
-    if(!token) {
+    if(!headerToken || !headerToken.startsWith('Bearer ')) {
         return res.status(401).json({
             status: 'error',
-            message: 'token tidak ditemukan'
+            message: 'authentikasi gagal',
+            error: 'token tidak ditemukan'
         })
     }
-    
+
+    const token = headerToken.split(' ')[1];
+
     if (!JWT_SECRET) {
         throw new Error('JWT_SECRET tidak ditemukan di file .env');
     }
@@ -21,9 +24,23 @@ function authenticate(req: any, res: any, next: any) {
     } catch(error) {
         return res.status(401).json({
             status: 'error',
-            message: 'token tidak valid atau kadaluarsa'
+            message: 'authentikasi gagal',
+            error: 'token tidak valid atau kadaluarsa'
         })
     }
 }
 
-export { authenticate }
+function authorize(role: string) {
+    return (req: any, res: any, next: any) => {
+        if(req.user.role !== role) {
+            return res.status(403).json({
+                status: 'error',
+                message: 'authorisasi gagal',
+                error: 'akses ditolak'
+            })
+        }
+        next();
+    }
+}
+
+export { authenticate, authorize }
